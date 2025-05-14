@@ -12,36 +12,18 @@ import com.example.equipmentservicelog.data.ServiceRequest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RequestListScreen(
-    requests: List<ServiceRequest>,
-    onRequestClick: (Long) -> Unit,
-    onCreateClick: () -> Unit
-) {
+fun RequestListScreen(requests: List<ServiceRequest>, onRequestClick: (Long) -> Unit, onCreateClick: () -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Журнал заявок") }) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onCreateClick) {
-                Text("+")
-            }
-        }
+        floatingActionButton = { FloatingActionButton(onClick = onCreateClick) { Text("+") } }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(requests) { item ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onRequestClick(item.id) }
-                ) {
+                Card(modifier = Modifier.fillMaxWidth().clickable { onRequestClick(item.id) }) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = item.title, style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = "${item.room} • ${item.category.title}")
+                        Text(text = "${item.room} - ${item.category.title}")
                         Text(text = "Приоритет: ${item.priority.title} | Статус: ${item.status.title}")
                     }
                 }
@@ -52,19 +34,9 @@ fun RequestListScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RequestDetailScreen(
-    request: ServiceRequest?,
-    onBackClick: () -> Unit
-) {
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("Карточка заявки") }) }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
+fun RequestDetailScreen(request: ServiceRequest?, onBackClick: () -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text("Карточка заявки") }) }) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
             if (request == null) {
                 Text("Заявка не найдена")
             } else {
@@ -78,32 +50,19 @@ fun RequestDetailScreen(
                 Text(text = request.description)
             }
             Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onBackClick) {
-                Text("Назад к списку")
-            }
+            Button(onClick = onBackClick) { Text("Назад к списку") }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RequestFormScreen(
-    onBackClick: () -> Unit
-) {
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("Новая заявка") }) }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
+fun RequestFormScreen(onBackClick: () -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text("Новая заявка") }) }) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
             Text("Форма создания заявки (заглушка Спринта 1)")
             Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onBackClick) {
-                Text("Отмена")
-            }
+            Button(onClick = onBackClick) { Text("Отмена") }
         }
     }
 }
