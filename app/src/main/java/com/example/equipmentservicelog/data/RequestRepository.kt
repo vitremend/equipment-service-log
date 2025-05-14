@@ -6,4 +6,5 @@ val requests: StateFlow<List<ServiceRequest>> = _r.asStateFlow()
 fun getRequestById(id: Long) = _r.value.find { it.id == id }
 fun addRequest(req: ServiceRequest) { _r.value = listOf(req) + _r.value }
 fun updateStatus(id: Long, status: RequestStatus) { _r.value = _r.value.map { if (it.id == id) it.copy(status = status) else it } }
+fun deleteDraft(id: Long) { _r.value = _r.value.filterNot { it.id == id && it.status == RequestStatus.DRAFT } }
 }
