@@ -1,33 +1,19 @@
 package com.example.equipmentservicelog.data
 
 enum class RequestCategory(val title: String) {
-    PC("Компьютеры и ноутбуки"),
-    PROJECTOR("Проекторы и экраны"),
-    NETWORK("Сеть и Wi-Fi"),
-    PRINTER("Принтеры и МФУ"),
-    OTHER("Прочее оборудование")
+    COMPUTER("Компьютер"), NETWORK("Сеть"), PROJECTOR("Проектор"),
+    PERIPHERALS("Периферия"), FURNITURE("Мебель"), OTHER("Другое")
 }
 
-enum class RequestPriority(val title: String) {
-    LOW("Низкий"),
-    MEDIUM("Средний"),
-    HIGH("Высокий")
-}
-
-enum class RequestStatus(val title: String) {
-    DRAFT("Черновик"),
-    NEW("Новая"),
-    IN_PROGRESS("В работе"),
-    RESOLVED("Выполнена"),
-    REJECTED("Отклонена")
-}
+enum class RequestPriority(val title: String) { NORMAL("Обычный"), HIGH("Высокий") }
+enum class RequestStatus(val title: String) { DRAFT("Черновик"), NEW("Новая"), IN_PROGRESS("В работе"), DONE("Выполнена") }
 
 data class ServiceRequest(
-    val id: Long,
+    val id: Long = 0,
     val title: String,
     val description: String,
-    val category: RequestCategory,
     val room: String,
+    val category: RequestCategory,
     val priority: RequestPriority,
     val status: RequestStatus,
     val photoUri: String? = null,

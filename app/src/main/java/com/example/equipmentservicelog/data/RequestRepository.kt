@@ -1,11 +1,34 @@
 package com.example.equipmentservicelog.data
-import kotlinx.coroutines.flow.*
-object RequestRepository {
-private val _r = MutableStateFlow(listOf(ServiceRequest(1L,"Не включается проектор","Лампа мигает красным, нет картинки.",RequestCategory.PROJECTOR,"Ауд. 304",RequestPriority.HIGH,RequestStatus.NEW,"sample://photo1"),ServiceRequest(2L,"Замена картриджа","Принтер печатает с белыми полосами.",RequestCategory.PRINTER,"Ауд. 112",RequestPriority.LOW,RequestStatus.IN_PROGRESS),ServiceRequest(3L,"Нет интернета на 4-м столе","Повреждён сетевой кабель RJ-45.",RequestCategory.NETWORK,"Лаб. 205",RequestPriority.MEDIUM,RequestStatus.DRAFT)))
-val requests: StateFlow<List<ServiceRequest>> = _r.asStateFlow()
-fun getRequestById(id: Long) = _r.value.find { it.id == id }
-fun addRequest(req: ServiceRequest) { _r.value = listOf(req) + _r.value }
-fun updateDraft(req: ServiceRequest) { _r.value = _r.value.map { if (it.id == req.id && it.status == RequestStatus.DRAFT) req else it } }
-fun updateStatus(id: Long, status: RequestStatus) { _r.value = _r.value.map { if (it.id == id) it.copy(status = status) else it } }
-fun deleteDraft(id: Long) { _r.value = _r.value.filterNot { it.id == id && it.status == RequestStatus.DRAFT } }
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+interface RequestRepository {
+    fun getAll(): Flow<List<ServiceRequest>>
+    fun getById(id: Long): Flow<ServiceRequest?>
+    suspend fun save(request: ServiceRequest)
+    suspend fun deleteDraft(id: Long)
+}
+
+class FakeRequestRepository : RequestRepository {
+    private val items = MutableStateFlow(
+        listOf(
+            ServiceRequest(1L, "Не включается проектор", "Мигает красный индикатор", "304", RequestCategory.PROJECTOR, RequestPriority.HIGH, RequestStatus.NEW),
+            ServiceRequest(2L, "Нет сети", "Не горит индикатор на ПК", "215", RequestCategory.NETWORK, RequestPriority.NORMAL, RequestStatus.IN_PROGRESS),
+            ServiceRequest(3L, "Сломан стул", "Шатается спинка", "102", RequestCategory.FURNITURE, RequestPriority.NORMAL, RequestStatus.DRAFT)
+        )
+    )
+
+    override fun getAll() = items
+    override fun getById(id: Long) = items.map { list -> list.find { it.id == id } }
+    override suspend fun save(request: ServiceRequest) {
+        val list = items.value.toMutableList()
+        if (request.id == 0L) list.add(0, request.copy(id = (list.maxOfOrNull { it.id } ?: 0L) + 1L))
+        else list.indexOfFirst { it.id == request.id }.takeIf { it != -1 }?.let { list[it] = request }
+        items.value = list
+    }
+    override suspend fun deleteDraft(id: Long) {
+        items.value = items.value.filterNot { it.id == id && it.status == RequestStatus.DRAFT }
+    }
 }
