@@ -3,45 +3,40 @@ package com.example.equipmentservicelog
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.*
+import com.example.equipmentservicelog.data.RequestRepository
+import com.example.equipmentservicelog.ui.screens.RequestDetailScreen
+import com.example.equipmentservicelog.ui.screens.RequestFormScreen
+import com.example.equipmentservicelog.ui.screens.RequestListScreen
 import com.example.equipmentservicelog.ui.theme.EquipmentServiceLogTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             EquipmentServiceLogTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                val requests by RequestRepository.requests.collectAsState()
+                var currentScreen by remember { mutableStateOf("list") }
+                var selectedRequestId by remember { mutableStateOf<Long?>(null) }
+
+                when (currentScreen) {
+                    "list" -> RequestListScreen(
+                        requests = requests,
+                        onRequestClick = { id ->
+                            selectedRequestId = id
+                            currentScreen = "detail"
+                        },
+                        onCreateClick = { currentScreen = "form" }
+                    )
+                    "detail" -> RequestDetailScreen(
+                        request = selectedRequestId?.let { RequestRepository.getRequestById(it) },
+                        onBackClick = { currentScreen = "list" }
+                    )
+                    "form" -> RequestFormScreen(
+                        onBackClick = { currentScreen = "list" }
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    EquipmentServiceLogTheme {
-        Greeting("Android")
     }
 }
