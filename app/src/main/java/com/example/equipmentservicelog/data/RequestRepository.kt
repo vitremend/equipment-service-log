@@ -11,6 +11,13 @@ interface RequestRepository {
     suspend fun deleteDraft(id: Long)
 }
 
+class RoomRequestRepository(private val dao: RequestDao) : RequestRepository {
+    override fun getAll(): Flow<List<ServiceRequest>> = dao.getAll()
+    override fun getById(id: Long): Flow<ServiceRequest?> = dao.getById(id)
+    override suspend fun save(request: ServiceRequest) = dao.upsert(request)
+    override suspend fun deleteDraft(id: Long) = dao.deleteDraft(id)
+}
+
 class FakeRequestRepository : RequestRepository {
     private val items = MutableStateFlow(
         listOf(
