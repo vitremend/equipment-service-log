@@ -1,29 +1,19 @@
-# equipment-service-log
-# Журнал заявок на обслуживание оборудования (Equipment Service Log)
+# Мобильный журнал заявок на обслуживание оборудования
 
-Мобильное Android-приложение для регистрации, поиска и отслеживания заявок на ремонт и обслуживание оборудования в учебных кабинетах.
+Android-приложение на Kotlin и Jetpack Compose для регистрации, поиска и отслеживания заявок на ремонт оборудования в учебных кабинетах.
 
 ## Стек технологий
-- **Язык:** Kotlin
-- **UI:** Jetpack Compose, Material 3
-- **Навигация:** Navigation Compose
-- **Архитектура:** MVVM (ViewModel + StateFlow)
-- **Локальное хранилище:** Room, DataStore
-- **Изображения:** Coil, Activity Result API
+- Kotlin, Jetpack Compose, Material 3
+- Navigation Compose
+- ViewModel + StateFlow (управление состоянием и фильтрация)
+- Room (локальное хранение заявок) + Jetpack DataStore (сохранение выбранного фильтра)
+- Coil + Activity Result API (выбор и локальное копирование фотографий)
+- JUnit + Compose UI Tests
 
-## Требования к окружению
-- Android Studio (актуальная версия с предустановленным JDK 17)
-- Android SDK, SDK Platform, SDK Build-Tools
-- Android-эмулятор или физическое устройство с включённой отладкой по USB (Android 8.0 / API 26+)
+## Сборка и запуск
+1. Открыть проект в Android Studio (или настроить `JAVA_HOME` на JDK 17/21 с `jlink`).
+2. Запустить unit-тесты: `./gradlew testDebugUnitTest`
+3. Собрать debug APK: `./gradlew assembleDebug` (файл появится в `app/build/outputs/apk/debug/app-debug.apk`).
 
-## Порядок сборки и запуска
-1. Клонируйте репозиторий:
-   `git clone https://github.com`
-2. Откройте папку проекта в Android Studio.
-3. Дождитесь завершения синхронизации Gradle.
-4. Выберите целевое устройство (эмулятор или подключённый смартфон) и нажмите **Run** (`Shift + F10`).
-5. Для запуска тестов выполните `./gradlew testDebugUnitTest`, для сборки APK — `./gradlew assembleRelease`.
-
-## Структура проекта
-- `data/` — сущности Room, DAO, база данных и репозитории
-- `ui/` — `RequestsViewModel`, экраны (список заявок, карточка заявки, форма создания), граф навигации (`AppNavigation`) и тема
+## Архитектура
+`MainActivity` → `AppNavigation` → `RequestsViewModel (StateFlow)` → `RequestRepository` → `RequestDao` → `AppDatabase (Room)`

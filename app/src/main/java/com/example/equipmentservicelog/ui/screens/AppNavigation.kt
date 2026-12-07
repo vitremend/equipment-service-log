@@ -2,18 +2,20 @@ package com.example.equipmentservicelog.ui.screens
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
-import androidx.navigation.compose.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.equipmentservicelog.data.RequestRepository
+import com.example.equipmentservicelog.ui.viewmodel.RequestsViewModel
 
 @Composable
-fun AppNavigation(repository: RequestRepository) {
+fun AppNavigation(viewModel: RequestsViewModel) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = "list") {
         composable("list") {
             RequestsListScreen(
-                repository = repository,
+                viewModel = viewModel,
                 onOpenDetail = { id -> navController.navigate("detail/$id") },
                 onCreateNew = { navController.navigate("form") }
             )
@@ -25,7 +27,7 @@ fun AppNavigation(repository: RequestRepository) {
             val id = entry.arguments?.getLong("id") ?: return@composable
             RequestDetailScreen(
                 requestId = id,
-                repository = repository,
+                viewModel = viewModel,
                 onEditDraft = { editId -> navController.navigate("form?id=$editId") },
                 onBack = { navController.popBackStack() }
             )
@@ -37,7 +39,7 @@ fun AppNavigation(repository: RequestRepository) {
             val rawId = entry.arguments?.getLong("id") ?: -1L
             RequestFormScreen(
                 editId = if (rawId == -1L) null else rawId,
-                repository = repository,
+                viewModel = viewModel,
                 onSaved = { navController.popBackStack() },
                 onBack = { navController.popBackStack() }
             )

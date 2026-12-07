@@ -1,28 +1,102 @@
 package com.example.equipmentservicelog.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import com.example.equipmentservicelog.data.*
-import kotlinx.coroutines.launch
+import coil.compose.AsyncImage
+import com.example.equipmentservicelog.data.RequestRules
+import com.example.equipmentservicelog.data.RequestStatus
+import com.example.equipmentservicelog.ui.viewmodel.RequestsViewModel
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RequestDetailScreen(requestId: Long, repository: RequestRepository, onEditDraft: (Long) -> Unit, onBack: () -> Unit) {
-    val req by repository.getById(requestId).collectAsState(initial = null)
-    val scope = rememberCoroutineScope()
+fun RequestDetailScreen(
+    requestId: Long,
+    viewModel: RequestsViewModel,
+    onEditDraft: (Long) -> Unit,
+    onBack: () -> Unit
+) {
+    val req by viewModel.getRequestById(requestId).collectAsState(initial = null)
+    val dateFormat = remember { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(onClick = onBack) { Text("Назад") }
-        req?.let {
-            Text(it.title, style = MaterialTheme.typography.headlineSmall)
-            Text("Кабинет: ${it.room} | Статус: ${it.status.title}")
-            Text(it.description)
-            if (it.status == RequestStatus.DRAFT) {
-                Button(onClick = { onEditDraft(it.id) }) { Text("Редактировать") }
-                OutlinedButton(onClick = { scope.launch { repository.deleteDraft(it.id); onBack() } }) { Text("Удалить") }
-            }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Карточка заявки") }) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(onClick = onBack) { Text("Назад к списку") }
+
+            req?.let { item ->
+                Text(item.title, style = MaterialTheme.typography.headlineSmall)
+                Text("Дата создания: ${dateFormat.format(Date(item.createdAt))}")
+                Text("Кабинет: ${item.room}")
+                Text("Категория: ${item.category.title}")
+                Text("Приоритет: ${item.priority.title}")
+                Text("Статус: ${item.status.title}", style = MaterialTheme.typography.titleMedium)
+
+                HorizontalDivider()
+                Text(item.description)
+
+                item.photoUri?.let { path ->
+                    val file = File(path)
+                    if (file.exists()) {
+                        AsyncImage(
+                            model = file,
+                            contentDescription = "Фото неисправности",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp)
+                        )
+                    } else {
+                        Text(
+                            "Прикреплённое изображение недоступно или было удалено",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+
+                // Смена статуса по допустимым переходам
+                val availableTransitions = RequestRules.nextStatuses(item.status)
+                if (item.status != RequestStatus.DRAFT && availableTransitions.isNotEmpty()) {
+                    availableTransitions.forEach { nextStatus ->
+                        Button(onClick = {
+                            viewModel.saveRequest(item.copy(status = nextStatus)) {}
+                        }) {
+                            Text("Перевести в «${nextStatus.title}»")
+                        }
+                    }
+                }
+
+                // Редактирование и удаление доступны только для черновика
+                if (item.status == RequestStatus.DRAFT) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { onEditDraft(item.id) }) {
+                            Text("Редактировать черновик")
+                        }
+                        OutlinedButton(onClick = {
+                            viewModel.deleteDraft(item.id, onComplete = onBack)
+                        }) {
+                            Text("Удалить")
+                        }
+                    }
+                }
+            } ?: Text("Заявка не найдена")
         }
     }
 }

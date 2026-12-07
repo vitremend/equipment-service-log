@@ -1,9 +1,30 @@
 package com.example.equipmentservicelog
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.*
-import com.example.equipmentservicelog.data.RequestRepository
-import com.example.equipmentservicelog.ui.screens.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.equipmentservicelog.data.AppDatabase
+import com.example.equipmentservicelog.data.RoomRequestRepository
+import com.example.equipmentservicelog.data.SettingsDataStore
+import com.example.equipmentservicelog.ui.screens.AppNavigation
 import com.example.equipmentservicelog.ui.theme.EquipmentServiceLogTheme
-class MainActivity : ComponentActivity() { override fun onCreate(b: Bundle?) { super.onCreate(b); setContent { EquipmentServiceLogTheme { val list by RequestRepository.requests.collectAsState(); var scr by remember { mutableStateOf("list") }; var sel by remember { mutableStateOf<Long?>(null) }; when(scr) { "list" -> RequestListScreen(list, { sel=it; scr="detail" }, { sel=null; scr="form" }); "detail" -> RequestDetailScreen(sel?.let { RequestRepository.getRequestById(it) }, { id -> sel=id; scr="form" }, { scr="list" }); "form" -> RequestFormScreen(sel?.let { RequestRepository.getRequestById(it) }, { scr="list" }) } } } } }
+import com.example.equipmentservicelog.ui.viewmodel.RequestsViewModel
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val db = AppDatabase.getDatabase(applicationContext)
+        val repository = RoomRequestRepository(db.requestDao())
+        val settings = SettingsDataStore(applicationContext)
+
+        setContent {
+            EquipmentServiceLogTheme {
+                val vm: RequestsViewModel = viewModel(
+                    factory = RequestsViewModel.factory(repository, settings)
+                )
+                AppNavigation(viewModel = vm)
+            }
+        }
+    }
+}

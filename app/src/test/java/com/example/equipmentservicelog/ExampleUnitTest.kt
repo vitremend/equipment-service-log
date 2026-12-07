@@ -1,49 +1,39 @@
 package com.example.equipmentservicelog
 
 import com.example.equipmentservicelog.data.*
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
-class RequestLogicTest {
+class ExampleUnitTest {
 
     @Test
-    fun saveAndDeleteOnlyDraft_worksCorrectly() = runBlocking {
-        val repo = FakeRequestRepository()
-        val initialCount = repo.getAll().first().size
-
-        val newReq = ServiceRequest(
-            id = 100L,
-            title = "Сломан монитор",
-            description = "Не включается",
-            room = "105",
-            category = RequestCategory.COMPUTER,
-            priority = RequestPriority.NORMAL,
-            status = RequestStatus.NEW
+    fun highPriorityRequiresPhoto() {
+        val error = RequestRules.validateForSubmit(
+            title = "Не работает проектор",
+            description = "Нет изображения",
+            room = "304",
+            priority = RequestPriority.HIGH,
+            photoUri = null
         )
-        repo.save(newReq)
-        assertEquals(initialCount + 1, repo.getAll().first().size)
-
-        repo.deleteDraft(100L)
-        assertNotNull(repo.getById(100L).first())
-
-        repo.deleteDraft(3L)
-        assertNull(repo.getById(3L).first())
+        assertNotNull(error)
     }
 
     @Test
-    fun highPriorityRequest_requiresPhoto() {
-        val highPriorityWithoutPhoto = ServiceRequest(
-            title = "Искрит розетка",
-            description = "Срочно",
-            room = "201",
-            category = RequestCategory.OTHER,
+    fun highPriorityWithPhotoPassesValidation() {
+        val error = RequestRules.validateForSubmit(
+            title = "Не работает проектор",
+            description = "Нет изображения",
+            room = "304",
             priority = RequestPriority.HIGH,
-            status = RequestStatus.NEW,
-            photoUri = null
+            photoUri = "/storage/photo.jpg"
         )
-        val isValid = !(highPriorityWithoutPhoto.priority == RequestPriority.HIGH && highPriorityWithoutPhoto.photoUri.isNullOrBlank())
-        assertFalse(isValid)
+        assertNull(error)
+    }
+
+    @Test
+    fun statusTransitionsAreRestricted() {
+        assertEquals(listOf(RequestStatus.IN_PROGRESS), RequestRules.nextStatuses(RequestStatus.NEW))
+        assertEquals(listOf(RequestStatus.DONE), RequestRules.nextStatuses(RequestStatus.IN_PROGRESS))
+        assertTrue(RequestRules.nextStatuses(RequestStatus.DONE).isEmpty())
     }
 }
