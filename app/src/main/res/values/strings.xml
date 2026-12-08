@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">EquipmentServiceLog</string>
+    <string name="app_name">TechLog</string>
+    <string name="app_subtitle">Журнал заявок</string>
+    <string name="create_request">Новая заявка</string>
 </resources>

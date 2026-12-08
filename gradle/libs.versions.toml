@@ -13,8 +13,10 @@ navigationCompose = "2.8.5"
 room = "2.6.1"
 coil = "2.7.0"
 datastore = "1.1.1"
+coroutines = "1.8.1"
 
 [libraries]
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

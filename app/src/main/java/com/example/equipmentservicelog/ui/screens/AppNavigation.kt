@@ -16,8 +16,8 @@ fun AppNavigation(viewModel: RequestsViewModel) {
         composable("list") {
             RequestsListScreen(
                 viewModel = viewModel,
-                onOpenDetail = { id -> navController.navigate("detail/$id") },
-                onCreateNew = { navController.navigate("form") }
+                onOpenDetail = { id -> navController.navigate("detail/$id") { launchSingleTop = true } },
+                onCreateNew = { navController.navigate("form") { launchSingleTop = true } }
             )
         }
         composable(
@@ -28,8 +28,8 @@ fun AppNavigation(viewModel: RequestsViewModel) {
             RequestDetailScreen(
                 requestId = id,
                 viewModel = viewModel,
-                onEditDraft = { editId -> navController.navigate("form?id=$editId") },
-                onBack = { navController.popBackStack() }
+                onEditDraft = { editId -> navController.navigate("form?id=$editId") { launchSingleTop = true } },
+                onBack = { if (navController.currentBackStackEntry == entry) navController.popBackStack() }
             )
         }
         composable(
@@ -40,8 +40,8 @@ fun AppNavigation(viewModel: RequestsViewModel) {
             RequestFormScreen(
                 editId = if (rawId == -1L) null else rawId,
                 viewModel = viewModel,
-                onSaved = { navController.popBackStack() },
-                onBack = { navController.popBackStack() }
+                onSaved = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
+                onBack = { if (navController.currentBackStackEntry == entry) navController.popBackStack() }
             )
         }
     }
