@@ -120,12 +120,10 @@ internal fun RequestsListContent(
                 }
             }
 
+            state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             when {
                 state.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                }
-                state.errorMessage != null -> {
-                    Text(state.errorMessage, color = MaterialTheme.colorScheme.error)
                 }
                 state.requests.isEmpty() -> {
                     Box(Modifier.fillMaxSize().padding(bottom = 88.dp), contentAlignment = Alignment.Center) {
