@@ -1,5 +1,6 @@
 package com.example.equipmentservicelog.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,8 +58,10 @@ internal fun RequestsListContent(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onCreateNew,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface,
+                shape = MaterialTheme.shapes.medium,
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
                 icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                 text = { Text(stringResource(R.string.create_request)) }
             )
@@ -71,7 +74,11 @@ internal fun RequestsListContent(
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = onSearchChange,
-                label = { Text("Поиск по названию или кабинету") },
+                placeholder = {
+                    Text("Поиск по названию или кабинету", maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyMedium)
+                },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
@@ -86,13 +93,13 @@ internal fun RequestsListContent(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                TechFilterChip(
                     selected = state.selectedStatus == null,
                     onClick = { onStatusChange(null) },
                     label = { Text("Все статусы") }
                 )
                 RequestStatus.entries.forEach { status ->
-                    FilterChip(
+                    TechFilterChip(
                         selected = state.selectedStatus == status,
                         onClick = { onStatusChange(if (state.selectedStatus == status) null else status) },
                         label = { Text(status.title) }
@@ -105,14 +112,14 @@ internal fun RequestsListContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RequestPriority.entries.forEach { prio ->
-                    FilterChip(
+                    TechFilterChip(
                         selected = state.selectedPriority == prio,
                         onClick = { onPriorityChange(if (state.selectedPriority == prio) null else prio) },
                         label = { Text("Приоритет: ${prio.title}") }
                     )
                 }
                 RequestCategory.entries.forEach { cat ->
-                    FilterChip(
+                    TechFilterChip(
                         selected = state.selectedCategory == cat,
                         onClick = { onCategoryChange(if (state.selectedCategory == cat) null else cat) },
                         label = { Text(cat.title) }
@@ -140,11 +147,11 @@ internal fun RequestsListContent(
                 }
                 else -> {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Заявки", style = MaterialTheme.typography.titleMedium)
+                        Text("Заявки", style = MaterialTheme.typography.headlineSmall)
                         Text("Найдено: ${state.requests.size}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(bottom = 96.dp)
                     ) {
                         items(state.requests, key = { it.id }) { req ->
@@ -162,29 +169,43 @@ private fun RequestItemCard(req: ServiceRequest, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(req.title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Кабинет: ${req.room.ifBlank { "не указан" }} • ${req.category.title}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                StatusBadge(req.status)
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    req.category.title.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(
                     req.priority.title,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (req.priority == RequestPriority.HIGH) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (req.priority == RequestPriority.HIGH) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            Text(req.title, style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Кабинет: ${req.room.ifBlank { "не указан" }}",
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                StatusBadge(req.status)
             }
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 393, heightDp = 852)
+@Preview(name = "Graphite", showBackground = true, widthDp = 393, heightDp = 852)
 @Composable
 private fun RequestsListPreview() {
     EquipmentServiceLogTheme {

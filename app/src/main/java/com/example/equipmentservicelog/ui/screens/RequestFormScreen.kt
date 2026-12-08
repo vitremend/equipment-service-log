@@ -118,7 +118,7 @@ fun RequestFormScreen(
                     RequestLoadState.Loading -> CircularProgressIndicator()
                     is RequestLoadState.Error -> {
                         Text(state.message, color = MaterialTheme.colorScheme.error)
-                        OutlinedButton(onClick = { reloadKey++ }) { Text("Повторить") }
+                        OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { reloadKey++ }) { Text("Повторить") }
                     }
                     is RequestLoadState.Loaded -> {
                         when {
@@ -131,8 +131,9 @@ fun RequestFormScreen(
                 return@Column
             }
             FormSection {
-                Text("Что случилось?", style = MaterialTheme.typography.titleMedium)
+                Text("Описание неисправности", style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     enabled = !operation.isRunning,
                     value = title,
                     onValueChange = { title = it },
@@ -140,6 +141,7 @@ fun RequestFormScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     enabled = !operation.isRunning,
                     value = description,
                     onValueChange = { description = it },
@@ -148,6 +150,7 @@ fun RequestFormScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = MaterialTheme.shapes.small,
                     enabled = !operation.isRunning,
                     value = room,
                     onValueChange = { room = it },
@@ -170,7 +173,7 @@ fun RequestFormScreen(
                 Text("Приоритет", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RequestPriority.entries.forEach { prio ->
-                        FilterChip(
+                        TechFilterChip(
                             selected = priority == prio,
                             enabled = !operation.isRunning,
                             onClick = { priority = prio },
@@ -182,7 +185,7 @@ fun RequestFormScreen(
 
             FormSection {
                 Text("Фотография", style = MaterialTheme.typography.titleMedium)
-                OutlinedButton(onClick = { photoPicker.launch("image/*") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { photoPicker.launch("image/*") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                     Text(if (photoPath == null) "Прикрепить фотографию" else "Заменить фотографию")
                 }
 
@@ -210,7 +213,7 @@ fun RequestFormScreen(
             }
 
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
+                Button(shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
                     viewModel.clearOperationError()
                     errorMessage = null
                     val availablePhoto = photoPath?.takeIf { File(it).isFile }
@@ -237,7 +240,7 @@ fun RequestFormScreen(
                     Text("Отправить")
                 }
 
-                OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
+                OutlinedButton(shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
                     errorMessage = null
                     viewModel.saveRequest(
                         ServiceRequest(
@@ -257,7 +260,7 @@ fun RequestFormScreen(
                     Text("В черновик")
                 }
 
-                TextButton(modifier = Modifier.fillMaxWidth(), onClick = onBack) { Text("Отмена") }
+                TextButton(shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth(), onClick = onBack) { Text("Отмена") }
             }
         }
     }
@@ -274,7 +277,7 @@ private fun <T> FlowRowChips(
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item ->
-            FilterChip(
+            TechFilterChip(
                 selected = item == selected,
                 enabled = enabled,
                 onClick = { onSelect(item) },

@@ -50,7 +50,7 @@ fun RequestDetailScreen(
                 RequestLoadState.Loading -> CircularProgressIndicator()
                 is RequestLoadState.Error -> {
                     Text(current.message, color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = { reloadKey++ }) { Text("Повторить") }
+                    OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { reloadKey++ }) { Text("Повторить") }
                 }
                 is RequestLoadState.Loaded -> current.request?.let { item ->
                     FormSection {
@@ -90,7 +90,7 @@ fun RequestDetailScreen(
                     val availableTransitions = RequestRules.nextStatuses(item.status)
                     if (item.status != RequestStatus.DRAFT && availableTransitions.isNotEmpty()) {
                         availableTransitions.forEach { nextStatus ->
-                            Button(modifier = Modifier.fillMaxWidth(), enabled = !operation.isRunning, onClick = {
+                            Button(shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth(), enabled = !operation.isRunning, onClick = {
                                 viewModel.saveRequest(item.copy(status = nextStatus)) {}
                             }) {
                                 Text("Перевести в «${nextStatus.title}»")
@@ -100,10 +100,10 @@ fun RequestDetailScreen(
 
                     if (item.status == RequestStatus.DRAFT) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(modifier = Modifier.fillMaxWidth(), enabled = !operation.isRunning, onClick = { onEditDraft(item.id) }) {
+                            Button(shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth(), enabled = !operation.isRunning, onClick = { onEditDraft(item.id) }) {
                                 Text("Редактировать черновик")
                             }
-                            OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !operation.isRunning, onClick = {
+                            OutlinedButton(shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth(), enabled = !operation.isRunning, onClick = {
                                 viewModel.deleteDraft(item.id, onComplete = onBack)
                             }) {
                                 Text("Удалить")
