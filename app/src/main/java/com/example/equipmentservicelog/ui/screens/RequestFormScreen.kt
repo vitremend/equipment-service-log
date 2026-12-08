@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -19,7 +20,7 @@ import com.example.equipmentservicelog.ui.viewmodel.RequestsViewModel
 import java.io.File
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RequestFormScreen(
     editId: Long?,
@@ -71,8 +72,9 @@ fun RequestFormScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(if (editId == null) "Новая заявка" else "Редактирование черновика") }
+            ServiceTopBar(
+                title = if (editId == null) "Новая заявка" else "Редактирование черновика",
+                onBack = onBack
             )
         }
     ) { padding ->
@@ -84,62 +86,72 @@ fun RequestFormScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text("Название *") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text("Описание проблемы *") },
-                minLines = 3,
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = room,
-                onValueChange = { room = it },
-                label = { Text("Кабинет *") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            FormSection {
+                Text("Что случилось?", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Название *") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Описание проблемы *") },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = room,
+                    onValueChange = { room = it },
+                    label = { Text("Кабинет *") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-            Text("Категория", style = MaterialTheme.typography.labelLarge)
-            FlowRowChips(
-                items = RequestCategory.entries,
-                selected = category,
-                labelProvider = { it.title },
-                onSelect = { category = it }
-            )
+            FormSection {
+                Text("Параметры заявки", style = MaterialTheme.typography.titleMedium)
+                Text("Категория", style = MaterialTheme.typography.labelLarge)
+                FlowRowChips(
+                    items = RequestCategory.entries,
+                    selected = category,
+                    labelProvider = { it.title },
+                    onSelect = { category = it }
+                )
 
-            Text("Приоритет", style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RequestPriority.entries.forEach { prio ->
-                    FilterChip(
-                        selected = priority == prio,
-                        onClick = { priority = prio },
-                        label = { Text(prio.title) }
-                    )
+                Text("Приоритет", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RequestPriority.entries.forEach { prio ->
+                        FilterChip(
+                            selected = priority == prio,
+                            onClick = { priority = prio },
+                            label = { Text(prio.title) }
+                        )
+                    }
                 }
             }
 
-            OutlinedButton(onClick = { photoPicker.launch("image/*") }) {
-                Text(if (photoPath == null) "Прикрепить фотографию" else "Заменить фотографию")
-            }
+            FormSection {
+                Text("Фотография", style = MaterialTheme.typography.titleMedium)
+                OutlinedButton(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (photoPath == null) "Прикрепить фотографию" else "Заменить фотографию")
+                }
 
-            photoPath?.let { path ->
-                val file = File(path)
-                if (file.exists()) {
-                    AsyncImage(
-                        model = file,
-                        contentDescription = "Фото заявки",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp)
-                    )
-                } else {
-                    Text("Файл изображения недоступен", color = MaterialTheme.colorScheme.error)
+                photoPath?.let { path ->
+                    val file = File(path)
+                    if (file.exists()) {
+                        AsyncImage(
+                            model = file,
+                            contentDescription = "Фото заявки",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(180.dp)
+                                .clip(MaterialTheme.shapes.medium)
+                        )
+                    } else {
+                        Text("Файл изображения недоступен", color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
 
@@ -147,8 +159,8 @@ fun RequestFormScreen(
                 Text(it, color = MaterialTheme.colorScheme.error)
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(modifier = Modifier.fillMaxWidth(), onClick = {
                     val err = RequestRules.validateForSubmit(title, description, room, priority, photoPath)
                     if (err != null) {
                         errorMessage = err
@@ -172,7 +184,7 @@ fun RequestFormScreen(
                     Text("Отправить")
                 }
 
-                OutlinedButton(onClick = {
+                OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
                     viewModel.saveRequest(
                         ServiceRequest(
                             id = editId ?: 0L,
@@ -191,7 +203,7 @@ fun RequestFormScreen(
                     Text("В черновик")
                 }
 
-                TextButton(onClick = onBack) { Text("Отмена") }
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = onBack) { Text("Отмена") }
             }
         }
     }

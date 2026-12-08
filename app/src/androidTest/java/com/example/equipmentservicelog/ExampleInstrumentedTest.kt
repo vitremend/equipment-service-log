@@ -25,8 +25,9 @@ class ExampleInstrumentedTest {
             }
         }
 
+        composeTestRule.onNodeWithText("TechLog").assertIsDisplayed()
         composeTestRule.onNodeWithText("Журнал заявок").assertIsDisplayed()
-        composeTestRule.onNodeWithText(" + ").performClick()
+        composeTestRule.onNodeWithText("Новая заявка").performClick()
         composeTestRule.onNodeWithText("Новая заявка").assertIsDisplayed()
     }
 }

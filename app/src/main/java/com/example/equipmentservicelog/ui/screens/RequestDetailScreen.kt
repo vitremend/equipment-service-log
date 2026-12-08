@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.equipmentservicelog.data.RequestRules
@@ -17,7 +18,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RequestDetailScreen(
     requestId: Long,
@@ -29,7 +29,7 @@ fun RequestDetailScreen(
     val dateFormat = remember { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Карточка заявки") }) }
+        topBar = { ServiceTopBar(title = "Карточка заявки", onBack = onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -39,18 +39,20 @@ fun RequestDetailScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedButton(onClick = onBack) { Text("Назад к списку") }
-
             req?.let { item ->
-                Text(item.title, style = MaterialTheme.typography.headlineSmall)
-                Text("Дата создания: ${dateFormat.format(Date(item.createdAt))}")
-                Text("Кабинет: ${item.room}")
-                Text("Категория: ${item.category.title}")
-                Text("Приоритет: ${item.priority.title}")
-                Text("Статус: ${item.status.title}", style = MaterialTheme.typography.titleMedium)
+                FormSection {
+                    StatusBadge(item.status)
+                    Text(item.title, style = MaterialTheme.typography.headlineSmall)
+                    Text("Дата создания: ${dateFormat.format(Date(item.createdAt))}")
+                    Text("Кабинет: ${item.room}")
+                    Text("Категория: ${item.category.title}")
+                    Text("Приоритет: ${item.priority.title}")
+                }
 
-                HorizontalDivider()
-                Text(item.description)
+                FormSection {
+                    Text("Описание проблемы", style = MaterialTheme.typography.titleMedium)
+                    Text(item.description)
+                }
 
                 item.photoUri?.let { path ->
                     val file = File(path)
@@ -62,6 +64,7 @@ fun RequestDetailScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(220.dp)
+                                .clip(MaterialTheme.shapes.large)
                         )
                     } else {
                         Text(
@@ -75,7 +78,7 @@ fun RequestDetailScreen(
                 val availableTransitions = RequestRules.nextStatuses(item.status)
                 if (item.status != RequestStatus.DRAFT && availableTransitions.isNotEmpty()) {
                     availableTransitions.forEach { nextStatus ->
-                        Button(onClick = {
+                        Button(modifier = Modifier.fillMaxWidth(), onClick = {
                             viewModel.saveRequest(item.copy(status = nextStatus)) {}
                         }) {
                             Text("Перевести в «${nextStatus.title}»")
@@ -85,11 +88,11 @@ fun RequestDetailScreen(
 
                 // Редактирование и удаление доступны только для черновика
                 if (item.status == RequestStatus.DRAFT) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { onEditDraft(item.id) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(modifier = Modifier.fillMaxWidth(), onClick = { onEditDraft(item.id) }) {
                             Text("Редактировать черновик")
                         }
-                        OutlinedButton(onClick = {
+                        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
                             viewModel.deleteDraft(item.id, onComplete = onBack)
                         }) {
                             Text("Удалить")
